@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bangkok Urban Well-Being GIS</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600;700&family=IBM+Plex+Sans+Thai:wght@300;400;600&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside id="sidebar">
+    <div class="sidebar-header">
+        <div class="logo-mark">
+            <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+                <circle cx="16" cy="16" r="14" stroke="var(--accent)" stroke-width="2"/>
+                <circle cx="16" cy="16" r="6" fill="var(--accent)" opacity="0.3"/>
+                <circle cx="16" cy="16" r="3" fill="var(--accent)"/>
+                <line x1="16" y1="2" x2="16" y2="8" stroke="var(--accent)" stroke-width="1.5"/>
+                <line x1="16" y1="24" x2="16" y2="30" stroke="var(--accent)" stroke-width="1.5"/>
+                <line x1="2" y1="16" x2="8" y2="16" stroke="var(--accent)" stroke-width="1.5"/>
+                <line x1="24" y1="16" x2="30" y2="16" stroke="var(--accent)" stroke-width="1.5"/>
+            </svg>
+        </div>
+        <div class="header-text">
+            <h1>Bangkok<br>Well-Being</h1>
+            <span class="subtitle">วิเคราะห์คุณภาพเมือง</span>
+        </div>
+        <button id="sidebar-toggle" title="ซ่อน/แสดงแผง">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M4 9h10M4 5h10M4 13h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </button>
+    </div>
+
+    <nav class="sidebar-nav">
+        <button class="nav-tab active" data-tab="layers">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="1" y="1" width="14" height="4" rx="1" fill="currentColor" opacity="0.8"/><rect x="1" y="6.5" width="14" height="4" rx="1" fill="currentColor" opacity="0.5"/><rect x="1" y="12" width="14" height="3" rx="1" fill="currentColor" opacity="0.3"/></svg>
+            เลเยอร์
+        </button>
+        <button class="nav-tab" data-tab="analysis">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.5"/><circle cx="8" cy="8" r="2.5" fill="currentColor"/><line x1="8" y1="2" x2="8" y2="4" stroke="currentColor" stroke-width="1.5"/><line x1="8" y1="12" x2="8" y2="14" stroke="currentColor" stroke-width="1.5"/></svg>
+            วิเคราะห์
+        </button>
+        <button class="nav-tab" data-tab="legend">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="3" cy="4" r="2" fill="currentColor"/><line x1="7" y1="4" x2="14" y2="4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="3" cy="9" r="2" fill="currentColor" opacity="0.6"/><line x1="7" y1="9" x2="14" y2="9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity="0.6"/><circle cx="3" cy="14" r="2" fill="currentColor" opacity="0.3"/><line x1="7" y1="14" x2="14" y2="14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity="0.3"/></svg>
+            สัญลักษณ์
+        </button>
+    </nav>
+
+    <!-- TAB: LAYERS -->
+    <div class="tab-content active" id="tab-layers">
+        <div class="section-label">ระบบขนส่งมวลชน</div>
+        
+        <label class="layer-item">
+            <input type="checkbox" id="chk-bts-sukhumvit" checked>
+            <span class="layer-dot" style="background:#00C853"></span>
+            <span class="layer-name">BTS สายสุขุมวิท</span>
+            <span class="layer-count" id="cnt-bts-s">–</span>
+        </label>
+        <label class="layer-item">
+            <input type="checkbox" id="chk-bts-silom" checked>
+            <span class="layer-dot" style="background:#1B5E20"></span>
+            <span class="layer-name">BTS สายสีลม</span>
+            <span class="layer-count" id="cnt-bts-sl">–</span>
+        </label>
+        <label class="layer-item">
+            <input type="checkbox" id="chk-bts-gold" checked>
+            <span class="layer-dot" style="background:#FFD600"></span>
+            <span class="layer-name">BTS สายสีทอง</span>
+            <span class="layer-count" id="cnt-bts-g">–</span>
+        </label>
+        <label class="layer-item">
+            <input type="checkbox" id="chk-mrt-blue" checked>
+            <span class="layer-dot" style="background:#1565C0"></span>
+            <span class="layer-name">MRT สายสีน้ำเงิน</span>
+            <span class="layer-count" id="cnt-mrt-bl">–</span>
+        </label>
+        <label class="layer-item">
+            <input type="checkbox" id="chk-mrt-purple" checked>
+            <span class="layer-dot" style="background:#6A1B9A"></span>
+            <span class="layer-name">MRT สายสีม่วง</span>
+            <span class="layer-count" id="cnt-mrt-pp">–</span>
+        </label>
+        <label class="layer-item">
+            <input type="checkbox" id="chk-mrt-yellow" checked>
+            <span class="layer-dot" style="background:#F9A825"></span>
+            <span class="layer-name">MRT สายสีเหลือง</span>
+            <span class="layer-count" id="cnt-mrt-yl">–</span>
+        </label>
+
+        <div class="section-divider"></div>
+        <div class="section-label">เขตบริการ (Buffer Zone)</div>
+
+        <label class="layer-item">
+            <input type="checkbox" id="chk-buf05" checked>
+            <span class="layer-dot buffer-dot dot-500"></span>
+            <span class="layer-name">รัศมี 500 ม. <em>(เดินเท้าได้)</em></span>
+        </label>
+        <label class="layer-item">
+            <input type="checkbox" id="chk-buf10">
+            <span class="layer-dot buffer-dot dot-1000"></span>
+            <span class="layer-name">รัศมี 1 กม. <em>(นั่งรถ)</em></span>
+        </label>
+
+        <div class="section-divider"></div>
+        <div class="section-label">การใช้ประโยชน์ที่ดิน</div>
+
+        <label class="layer-item">
+            <input type="checkbox" id="chk-lu-U">
+            <span class="layer-dot" style="background:#E53935"></span>
+            <span class="layer-name">เขตเมือง / พาณิชยกรรม</span>
+        </label>
+        <label class="layer-item">
+            <input type="checkbox" id="chk-lu-A">
+            <span class="layer-dot" style="background:#43A047"></span>
+            <span class="layer-name">เกษตรกรรม</span>
+        </label>
+        <label class="layer-item">
+            <input type="checkbox" id="chk-lu-W">
+            <span class="layer-dot" style="background:#1E88E5"></span>
+            <span class="layer-name">แม่น้ำ / คลอง</span>
+        </label>
+        <label class="layer-item">
+            <input type="checkbox" id="chk-lu-F">
+            <span class="layer-dot" style="background:#00897B"></span>
+            <span class="layer-name">ป่าไม้ / ป่าชายเลน</span>
+        </label>
+        <label class="layer-item">
+            <input type="checkbox" id="chk-lu-M">
+            <span class="layer-dot" style="background:#8E24AA"></span>
+            <span class="layer-name">ทุ่งหญ้า / พื้นที่อื่น</span>
+        </label>
+    </div>
+
+    <!-- TAB: ANALYSIS -->
+    <div class="tab-content" id="tab-analysis">
+        <div class="section-label">ดัชนีคุณภาพชีวิต</div>
+        <div class="wellbeing-cards">
+            <div class="wb-card" id="wb-transit">
+                <div class="wb-icon">🚇</div>
+                <div class="wb-info">
+                    <div class="wb-title">การเข้าถึงขนส่ง</div>
+                    <div class="wb-value" id="val-transit">–</div>
+                    <div class="wb-bar"><div class="wb-bar-fill" id="bar-transit" style="width:0%"></div></div>
+                </div>
+            </div>
+            <div class="wb-card" id="wb-urban">
+                <div class="wb-icon">🏙️</div>
+                <div class="wb-info">
+                    <div class="wb-title">ความหนาแน่นเมือง</div>
+                    <div class="wb-value" id="val-urban">–</div>
+                    <div class="wb-bar"><div class="wb-bar-fill" id="bar-urban" style="width:0%"></div></div>
+                </div>
+            </div>
+            <div class="wb-card" id="wb-green">
+                <div class="wb-icon">🌿</div>
+                <div class="wb-info">
+                    <div class="wb-title">พื้นที่สีเขียว</div>
+                    <div class="wb-value" id="val-green">–</div>
+                    <div class="wb-bar"><div class="wb-bar-fill" id="bar-green" style="width:0%"></div></div>
+                </div>
+            </div>
+            <div class="wb-card" id="wb-water">
+                <div class="wb-icon">💧</div>
+                <div class="wb-info">
+                    <div class="wb-title">ลำน้ำ / คลอง</div>
+                    <div class="wb-value" id="val-water">–</div>
+                    <div class="wb-bar"><div class="wb-bar-fill" id="bar-water" style="width:0%"></div></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section-divider"></div>
+        <div class="section-label">สรุปข้อมูลสถานี</div>
+        <div class="stats-grid">
+            <div class="stat-box">
+                <div class="stat-num" id="stat-bts">63</div>
+                <div class="stat-label">สถานี BTS</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-num" id="stat-mrt">76</div>
+                <div class="stat-label">สถานี MRT</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-num" id="stat-lu">11,179</div>
+                <div class="stat-label">แปลงที่ดิน</div>
+            </div>
+        </div>
+
+        <div class="section-divider"></div>
+        <div class="section-label">ความท้าทาย Urban Well-Being</div>
+        <div class="challenge-list">
+            <div class="challenge-item transit">
+                <div class="challenge-icon">🚌</div>
+                <div class="challenge-text">
+                    <strong>การเข้าถึงขนส่ง</strong>
+                    <p>BTS/MRT ยังครอบคลุมพื้นที่ชานเมืองไม่ทั่วถึง ประชาชนบางส่วนเข้าถึงระบบได้ยาก</p>
+                </div>
+            </div>
+            <div class="challenge-item food">
+                <div class="challenge-icon">🍚</div>
+                <div class="challenge-text">
+                    <strong>ความมั่นคงด้านอาหาร</strong>
+                    <p>Food Desert — บางพื้นที่มีความเหลื่อมล้ำในการเข้าถึงแหล่งอาหารที่มีคุณภาพ</p>
+                </div>
+            </div>
+            <div class="challenge-item flood">
+                <div class="challenge-icon">🌊</div>
+                <div class="challenge-text">
+                    <strong>ความเสี่ยงภัยพิบัติ</strong>
+                    <p>น้ำท่วม ความร้อนสะสมในเมือง (Heat Island) ส่งผลต่อสุขภาพและคุณภาพชีวิต</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB: LEGEND -->
+    <div class="tab-content" id="tab-legend">
+        <div class="section-label">สัญลักษณ์สถานีรถไฟฟ้า</div>
+        <div class="legend-item"><span class="legend-dot" style="background:#00C853"></span>BTS สายสุขุมวิท (สีเขียวอ่อน)</div>
+        <div class="legend-item"><span class="legend-dot" style="background:#1B5E20"></span>BTS สายสีลม (สีเขียวเข้ม)</div>
+        <div class="legend-item"><span class="legend-dot" style="background:#FFD600"></span>BTS สายสีทอง</div>
+        <div class="legend-item"><span class="legend-dot" style="background:#1565C0"></span>MRT สายสีน้ำเงิน</div>
+        <div class="legend-item"><span class="legend-dot" style="background:#6A1B9A"></span>MRT สายสีม่วง</div>
+        <div class="legend-item"><span class="legend-dot" style="background:#F9A825"></span>MRT สายสีเหลือง</div>
+
+        <div class="section-divider"></div>
+        <div class="section-label">เขตบริการขนส่ง</div>
+        <div class="legend-item"><span class="legend-buf" style="background:rgba(100,200,130,0.4);border-color:#00C853"></span>รัศมี 500 ม. (เดินเท้าได้)</div>
+        <div class="legend-item"><span class="legend-buf" style="background:rgba(100,160,255,0.25);border-color:#3498db"></span>รัศมี 1 กม. (นั่งรถโดยสาร)</div>
+
+        <div class="section-divider"></div>
+        <div class="section-label">การใช้ประโยชน์ที่ดิน</div>
+        <div class="legend-item"><span class="legend-sq" style="background:#E53935"></span>เขตเมือง / พาณิชยกรรม (U)</div>
+        <div class="legend-item"><span class="legend-sq" style="background:#43A047"></span>เกษตรกรรม (A)</div>
+        <div class="legend-item"><span class="legend-sq" style="background:#1E88E5"></span>แม่น้ำ / คลอง (W)</div>
+        <div class="legend-item"><span class="legend-sq" style="background:#00897B"></span>ป่าไม้ / ป่าชายเลน (F)</div>
+        <div class="legend-item"><span class="legend-sq" style="background:#8E24AA"></span>ทุ่งหญ้า / พื้นที่อื่น (M)</div>
+
+        <div class="section-divider"></div>
+        <div class="section-label">แหล่งข้อมูล</div>
+        <div class="source-note">
+            <p>• ข้อมูลสถานี BTS/MRT จาก BMTA / MRTA</p>
+            <p>• การใช้ประโยชน์ที่ดิน จาก กรมโยธาธิการและผังเมือง</p>
+            <p>• แผนที่ฐาน © OpenStreetMap contributors</p>
+        </div>
+    </div>
+
+    <div class="sidebar-footer">
+        <span>Bangkok Urban Well-Being GIS</span>
+        <span class="version">v2.0</span>
+    </div>
+</aside>
+
+<!-- MAP CONTAINER -->
+<main id="map-container">
+    <div id="map"></div>
+
+    <!-- FLOATING CONTROLS -->
+    <div class="map-controls">
+        <button class="map-btn" id="btn-locate" title="ตำแหน่งของฉัน">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="3" fill="currentColor"/><circle cx="9" cy="9" r="6.5" stroke="currentColor" stroke-width="1.5"/><line x1="9" y1="1" x2="9" y2="3.5" stroke="currentColor" stroke-width="1.5"/><line x1="9" y1="14.5" x2="9" y2="17" stroke="currentColor" stroke-width="1.5"/><line x1="1" y1="9" x2="3.5" y2="9" stroke="currentColor" stroke-width="1.5"/><line x1="14.5" y1="9" x2="17" y2="9" stroke="currentColor" stroke-width="1.5"/></svg>
+        </button>
+        <button class="map-btn" id="btn-reset" title="กลับไปที่กรุงเทพฯ">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M9 2L9 16M2 9L16 9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><rect x="5" y="5" width="8" height="8" rx="1" stroke="currentColor" stroke-width="1.5"/></svg>
+        </button>
+        <button class="map-btn" id="btn-basemap" title="เปลี่ยน Basemap">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><rect x="1" y="1" width="7" height="7" rx="1" fill="currentColor" opacity="0.8"/><rect x="10" y="1" width="7" height="7" rx="1" fill="currentColor" opacity="0.4"/><rect x="1" y="10" width="7" height="7" rx="1" fill="currentColor" opacity="0.4"/><rect x="10" y="10" width="7" height="7" rx="1" fill="currentColor" opacity="0.8"/></svg>
+        </button>
+    </div>
+
+    <!-- SCALE & COORDINATES BAR -->
+    <div class="map-statusbar">
+        <span id="coords">lat: – | lng: –</span>
+        <span class="sep">|</span>
+        <span id="zoom-level">zoom: 11</span>
+    </div>
+
+    <!-- STATION INFO POPUP -->
+    <div id="station-card" class="station-card hidden">
+        <button id="close-card">×</button>
+        <div class="sc-badge" id="sc-badge">BTS</div>
+        <div class="sc-name" id="sc-name">–</div>
+        <div class="sc-line" id="sc-line">–</div>
+        <div class="sc-location" id="sc-location">–</div>
+        <div class="sc-connection" id="sc-connection"></div>
+    </div>
+
+    <!-- LOADING OVERLAY -->
+    <div id="loading-overlay">
+        <div class="loader-content">
+            <div class="loader-rings">
+                <div class="ring r1"></div>
+                <div class="ring r2"></div>
+                <div class="ring r3"></div>
+            </div>
+            <div class="loader-text">กำลังโหลดข้อมูล GIS...</div>
+            <div class="loader-progress">
+                <div class="loader-bar" id="loader-bar"></div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@turf/turf@6/turf.min.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
